@@ -185,23 +185,51 @@ class ApiFailure implements Exception {
       message: message,
       timestamp: parsedTimestamp,
       path: path,
-      details: details is Map ? _freezeMap(details) : null,
+      details: details is Map ? _freezeDetails(details) : null,
     );
   }
 
-  static Map<String, dynamic> _freezeMap(Map source) {
+  static Map<String, dynamic> _freezeDetails(Map source) {
     return UnmodifiableMapView({
       for (final entry in source.entries)
-        if (entry.key is String) entry.key as String: _freezeValue(entry.value),
+        if (entry.key is String)
+          entry.key as String: entry.key == 'errors' && entry.value is List
+              ? List<dynamic>.unmodifiable(
+                  (entry.value as List).map(_freezeValidationError),
+                )
+              : _freezeValue(entry.value),
     });
   }
 
-  static dynamic _freezeValue(dynamic value) {
+  static dynamic _freezeValidationError(dynamic value) {
     if (value is Map) {
-      return _freezeMap(value);
+      return _freezeMap(value, stripValueKeys: true);
+    }
+    return _freezeValue(value);
+  }
+
+  static Map<String, dynamic> _freezeMap(
+    Map source, {
+    bool stripValueKeys = false,
+  }) {
+    return UnmodifiableMapView({
+      for (final entry in source.entries)
+        if (entry.key is String && (!stripValueKeys || entry.key != 'value'))
+          entry.key as String: _freezeValue(
+            entry.value,
+            stripValueKeys: stripValueKeys,
+          ),
+    });
+  }
+
+  static dynamic _freezeValue(dynamic value, {bool stripValueKeys = false}) {
+    if (value is Map) {
+      return _freezeMap(value, stripValueKeys: stripValueKeys);
     }
     if (value is List) {
-      return List<dynamic>.unmodifiable(value.map(_freezeValue));
+      return List<dynamic>.unmodifiable(
+        value.map((item) => _freezeValue(item, stripValueKeys: stripValueKeys)),
+      );
     }
     return value;
   }

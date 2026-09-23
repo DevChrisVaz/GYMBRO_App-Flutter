@@ -71,6 +71,14 @@ void main() {
         'email': ['Already registered'],
         'password': ['Too short'],
       });
+      expect(failure.details, {
+        'messages': ['Email is invalid', 42],
+        'errors': [
+          {'field': 'email', 'message': 'Already registered'},
+          {'field': 'password', 'message': 'Too short'},
+          {'field': 42, 'message': 'Ignored'},
+        ],
+      });
       expect(
         failure.fieldErrors.values.expand((messages) => messages),
         isNot(contains('secret@example.com')),
