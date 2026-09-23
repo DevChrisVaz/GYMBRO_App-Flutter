@@ -6,20 +6,23 @@ import 'setup_mfa_command.dart';
 class SetupMfaHandler {
   final AuthRepositoryPort _authRepository;
 
-  SetupMfaHandler({
-    required AuthRepositoryPort authRepository,
-  }) : _authRepository = authRepository;
+  SetupMfaHandler({required AuthRepositoryPort authRepository})
+    : _authRepository = authRepository;
 
   /// Execute initiate MFA setup
-  Future<AuthResult<MfaSetup>> executeInitiate(InitiateMfaSetupCommand command) async {
+  Future<AuthResult<MfaSetup>> executeInitiate(
+    InitiateMfaSetupCommand command,
+  ) async {
     return _authRepository.initiateMfaSetup();
   }
 
   /// Execute complete MFA setup
-  Future<AuthResult<MfaBackupCodes>> executeComplete(CompleteMfaSetupCommand command) async {
+  Future<AuthResult<MfaBackupCodes>> executeComplete(
+    CompleteMfaSetupCommand command,
+  ) async {
     // Validate TOTP code format
     if (!TotpCode.isValid(command.totpCode)) {
-      return const AuthFailure('Invalid TOTP code format');
+      return AuthFailure.local('Invalid TOTP code format');
     }
 
     return _authRepository.completeMfaSetup(

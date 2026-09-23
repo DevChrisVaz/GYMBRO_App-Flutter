@@ -6,15 +6,14 @@ import 'request_password_reset_command.dart';
 class RequestPasswordResetHandler {
   final AuthRepositoryPort _authRepository;
 
-  RequestPasswordResetHandler({
-    required AuthRepositoryPort authRepository,
-  }) : _authRepository = authRepository;
+  RequestPasswordResetHandler({required AuthRepositoryPort authRepository})
+    : _authRepository = authRepository;
 
   /// Execute the request password reset command
   Future<AuthResult<void>> execute(RequestPasswordResetCommand command) async {
     // Validate email format
     if (!Email.isValid(command.email)) {
-      return const AuthFailure('Invalid email format');
+      return AuthFailure.local('Invalid email format');
     }
 
     return _authRepository.requestPasswordReset(

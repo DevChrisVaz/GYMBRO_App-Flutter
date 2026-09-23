@@ -11,14 +11,14 @@ class LoginHandler {
   LoginHandler({
     required AuthRepositoryPort authRepository,
     required SecureStoragePort secureStorage,
-  })  : _authRepository = authRepository,
-        _secureStorage = secureStorage;
+  }) : _authRepository = authRepository,
+       _secureStorage = secureStorage;
 
   /// Execute the login command
   Future<AuthResult<LoginResult>> execute(LoginCommand command) async {
     // Validate email format
     if (!Email.isValid(command.email)) {
-      return const AuthFailure('Invalid email format');
+      return AuthFailure.local('Invalid email format');
     }
 
     // Execute login via repository

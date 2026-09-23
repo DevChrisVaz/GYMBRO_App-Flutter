@@ -3,6 +3,7 @@ import '../../../application/auth/ports/auth_repository_port.dart';
 import '../../../application/auth/ports/secure_storage_port.dart';
 import '../../../domain/auth/auth.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_error_mapper.dart';
 import '../dtos/request/login_request_dto.dart';
 import '../dtos/request/register_request_dto.dart';
 import '../dtos/request/refresh_token_request_dto.dart';
@@ -19,11 +20,9 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
   final Dio _dio;
   final SecureStoragePort? _secureStorage;
 
-  AuthRepositoryImpl({
-    required Dio dio,
-    SecureStoragePort? secureStorage,
-  })  : _dio = dio,
-        _secureStorage = secureStorage;
+  AuthRepositoryImpl({required Dio dio, SecureStoragePort? secureStorage})
+    : _dio = dio,
+      _secureStorage = secureStorage;
 
   @override
   Future<AuthResult<LoginSuccessResult>> register({
@@ -47,17 +46,18 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
         ).toJson(),
       );
 
-      final dto = AuthResponseDto.fromJson(response.data as Map<String, dynamic>);
+      final dto = AuthResponseDto.fromJson(
+        response.data as Map<String, dynamic>,
+      );
       final mapped = AuthDtoMapper.mapAuthResponse(dto);
 
-      return AuthSuccess(LoginSuccessResult(
-        tokens: mapped.tokens,
-        user: mapped.user,
-      ));
+      return AuthSuccess(
+        LoginSuccessResult(tokens: mapped.tokens, user: mapped.user),
+      );
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Registration failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -84,23 +84,24 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       // Check if MFA is required
       if (data['mfaRequired'] == true) {
         final mfaToken = data['mfaToken'] as String;
-        return AuthSuccess(LoginMfaRequiredResult(
-          challenge: AuthDtoMapper.mapMfaChallenge(mfaToken),
-        ));
+        return AuthSuccess(
+          LoginMfaRequiredResult(
+            challenge: AuthDtoMapper.mapMfaChallenge(mfaToken),
+          ),
+        );
       }
 
       // Regular login success
       final dto = AuthResponseDto.fromJson(data);
       final mapped = AuthDtoMapper.mapAuthResponse(dto);
 
-      return AuthSuccess(LoginSuccessResult(
-        tokens: mapped.tokens,
-        user: mapped.user,
-      ));
+      return AuthSuccess(
+        LoginSuccessResult(tokens: mapped.tokens, user: mapped.user),
+      );
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Login failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -121,7 +122,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Logout failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -141,17 +142,19 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
         response.data as Map<String, dynamic>,
       );
 
-      return AuthSuccess(AuthTokens(
-        accessToken: dto.tokens.accessToken,
-        refreshToken: dto.tokens.refreshToken,
-        expiresAt: dto.tokens.accessTokenExpiresAt != null
-            ? DateTime.tryParse(dto.tokens.accessTokenExpiresAt!)
-            : null,
-      ));
+      return AuthSuccess(
+        AuthTokens(
+          accessToken: dto.tokens.accessToken,
+          refreshToken: dto.tokens.refreshToken,
+          expiresAt: dto.tokens.accessTokenExpiresAt != null
+              ? DateTime.tryParse(dto.tokens.accessTokenExpiresAt!)
+              : null,
+        ),
+      );
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Token refresh failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -172,7 +175,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Failed to get user: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -193,7 +196,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('MFA setup initiation failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -220,7 +223,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('MFA setup completion failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -247,14 +250,13 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       final mapped = AuthDtoMapper.mapAuthResponse(dto);
 
-      return AuthSuccess(LoginSuccessResult(
-        tokens: mapped.tokens,
-        user: mapped.user,
-      ));
+      return AuthSuccess(
+        LoginSuccessResult(tokens: mapped.tokens, user: mapped.user),
+      );
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('MFA verification failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -277,7 +279,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('MFA disable failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -300,7 +302,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       }
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Password reset request failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -320,7 +322,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Password reset failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -349,53 +351,11 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
     } on DioException catch (e) {
       return _handleDioError(e);
     } catch (e) {
-      return AuthFailure('Profile update failed: $e');
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     }
   }
 
   AuthFailure<T> _handleDioError<T>(DioException e) {
-    final statusCode = e.response?.statusCode;
-    final data = e.response?.data;
-
-    String message;
-    String? code;
-
-    if (data is Map<String, dynamic>) {
-      message = data['message'] as String? ?? 'An error occurred';
-      code = data['error'] as String?;
-    } else {
-      switch (statusCode) {
-        case 400:
-          message = 'Invalid request';
-          break;
-        case 401:
-          message = 'Invalid credentials';
-          break;
-        case 403:
-          message = 'Access denied';
-          break;
-        case 404:
-          message = 'Not found';
-          break;
-        case 409:
-          message = 'Email already registered';
-          break;
-        case 423:
-          message = 'Account locked';
-          break;
-        case 429:
-          message = 'Too many requests. Please try again later.';
-          break;
-        case 500:
-        case 502:
-        case 503:
-          message = 'Server error. Please try again later.';
-          break;
-        default:
-          message = e.message ?? 'Network error';
-      }
-    }
-
-    return AuthFailure(message, code: code);
+    return AuthFailure(ApiErrorMapper.toFailure(e));
   }
 }

@@ -1,4 +1,5 @@
 import '../../../domain/auth/auth.dart';
+import '../../../infrastructure/core/network/api_failure.dart';
 
 /// Result type for auth operations
 sealed class AuthResult<T> {
@@ -11,9 +12,22 @@ class AuthSuccess<T> extends AuthResult<T> {
 }
 
 class AuthFailure<T> extends AuthResult<T> {
-  final String message;
-  final String? code;
-  const AuthFailure(this.message, {this.code});
+  final ApiFailure failure;
+
+  const AuthFailure(this.failure);
+
+  factory AuthFailure.local(String message, {String code = 'INVALID_INPUT'}) {
+    return AuthFailure(
+      ApiFailure.local(
+        kind: ApiFailureKind.malformed,
+        code: code,
+        message: message,
+      ),
+    );
+  }
+
+  String get message => failure.displayMessage;
+  String get code => failure.code;
 }
 
 /// Login result that can be either tokens or MFA challenge

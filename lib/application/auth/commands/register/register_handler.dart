@@ -11,20 +11,24 @@ class RegisterHandler {
   RegisterHandler({
     required AuthRepositoryPort authRepository,
     required SecureStoragePort secureStorage,
-  })  : _authRepository = authRepository,
-        _secureStorage = secureStorage;
+  }) : _authRepository = authRepository,
+       _secureStorage = secureStorage;
 
   /// Execute the register command
-  Future<AuthResult<LoginSuccessResult>> execute(RegisterCommand command) async {
+  Future<AuthResult<LoginSuccessResult>> execute(
+    RegisterCommand command,
+  ) async {
     // Validate email format
     if (!Email.isValid(command.email)) {
-      return const AuthFailure('Invalid email format');
+      return AuthFailure.local('Invalid email format');
     }
 
     // Validate password strength
     if (!Password.isValid(command.password)) {
       final failures = Password.getFailedRequirements(command.password);
-      return AuthFailure('Password requirements not met: ${failures.join(', ')}');
+      return AuthFailure.local(
+        'Password requirements not met: ${failures.join(', ')}',
+      );
     }
 
     // Execute registration via repository
