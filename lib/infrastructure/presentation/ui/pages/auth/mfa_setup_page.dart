@@ -12,7 +12,7 @@ import '../../../../../domain/auth/auth.dart';
 import '../../../../../application/auth/ports/auth_repository_port.dart';
 
 /// Steps in the MFA setup process
-enum MfaSetupStep { loading, qrCode, verification, success }
+enum MfaSetupStep { loading, setupError, qrCode, verification, success }
 
 /// Single-page MFA setup flow with QR code, verification, and success states
 class MfaSetupPage extends ConsumerStatefulWidget {
@@ -50,13 +50,14 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
       if (outcome is AuthSuccess<MfaSetup>) {
         setState(() {
           _mfaSetup = outcome.data;
+          _errorMessage = null;
           _currentStep = MfaSetupStep.qrCode;
         });
       } else {
         setState(() {
           _errorMessage =
               (outcome as AuthFailure<MfaSetup>).failure.displayMessage;
-          _currentStep = MfaSetupStep.qrCode;
+          _currentStep = MfaSetupStep.setupError;
         });
       }
     }
@@ -129,6 +130,7 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
           _backupCodes = outcome.data;
           _currentStep = MfaSetupStep.success;
           _isResending = false;
+          _errorMessage = null;
         });
         _timer?.cancel();
       } else {
@@ -163,6 +165,8 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
     switch (_currentStep) {
       case MfaSetupStep.loading:
         return 'MFA Setup';
+      case MfaSetupStep.setupError:
+        return 'MFA Setup';
       case MfaSetupStep.qrCode:
         return 'MFA Setup';
       case MfaSetupStep.verification:
@@ -175,7 +179,9 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _currentStep == MfaSetupStep.qrCode,
+      canPop:
+          _currentStep == MfaSetupStep.qrCode ||
+          _currentStep == MfaSetupStep.setupError,
       child: AuthPageTemplate(
         showAppBar: _currentStep != MfaSetupStep.success,
         appBarTitle: _getTitle(),
@@ -189,6 +195,8 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
     switch (_currentStep) {
       case MfaSetupStep.loading:
         return const Center(child: CircularProgressIndicator());
+      case MfaSetupStep.setupError:
+        return _buildSetupErrorStep();
       case MfaSetupStep.qrCode:
         return _buildQrStep();
       case MfaSetupStep.verification:
@@ -196,6 +204,27 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
       case MfaSetupStep.success:
         return _buildSuccessStep();
     }
+  }
+
+  Widget _buildSetupErrorStep() {
+    final message = _errorMessage ?? 'Unable to start MFA setup.';
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.spacing4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: AppSpacing.spacing8),
+          const Icon(Icons.error_outline, size: 64, color: AppColors.error500),
+          const SizedBox(height: AppSpacing.spacing4),
+          Text('MFA Setup Unavailable', style: AppTypography.h3),
+          const SizedBox(height: AppSpacing.spacing2),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.spacing6),
+          AppButton(text: 'Try Again', onPressed: _initiateMfaSetup),
+        ],
+      ),
+    );
   }
 
   Widget _buildQrStep() {
@@ -322,7 +351,7 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
             ),
           ],
         ),
-        const Spacer(),
+        const SizedBox(height: AppSpacing.spacing8),
         // Next button
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing4),
@@ -376,6 +405,7 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
             setState(() {
               _otpCode = code;
               _hasError = false;
+              _errorMessage = null;
             });
           },
           onCompleted: (code) {
@@ -386,7 +416,7 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
         if (_hasError) ...[
           const SizedBox(height: AppSpacing.spacing2),
           Text(
-            'Invalid code. Please try again.',
+            _errorMessage ?? 'Invalid code. Please try again.',
             style: AppTypography.bodySm.copyWith(
               color: theme.colorScheme.error,
             ),
@@ -431,7 +461,7 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
             ),
           ],
         ),
-        const Spacer(),
+        const SizedBox(height: AppSpacing.spacing8),
         // Security notice
         Container(
           width: double.infinity,
