@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../domain/review/entities/review.dart';
 import '../../../domain/review/repositories/review_repository.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_error_mapper.dart';
 import '../dtos/request/submit_review_request_dto.dart';
 import '../dtos/response/review_response_dto.dart';
 import '../mappers/review_mapper.dart';
@@ -21,17 +22,14 @@ class ReviewRepositoryImpl implements ReviewRepository {
     try {
       final response = await dio.get(
         ApiEndpoints.gymReviews(gymId),
-        queryParameters: {
-          'page': page,
-          'pageSize': pageSize,
-        },
+        queryParameters: {'page': page, 'pageSize': pageSize},
       );
       final dto = GymReviewsResponseDto.fromJson(response.data);
       return ReviewMapper.toReviewListResult(dto);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to load reviews: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -48,13 +46,14 @@ class ReviewRepositoryImpl implements ReviewRepository {
       final dto = ReviewResponseDto.fromJson(response.data);
       return ReviewMapper.toDomain(dto);
     } on DioException catch (e) {
-      // 404 means user hasn't reviewed this gym yet
-      if (e.response?.statusCode == 404) {
+      final failure = ApiErrorMapper.toFailure(e);
+      // Only the documented review sentinel represents an absent review.
+      if (failure.statusCode == 404 && failure.code == 'REVIEW_NOT_FOUND') {
         return null;
       }
-      throw _handleDioError(e);
+      throw failure;
     } catch (e) {
-      throw Exception('Failed to load user review: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -78,9 +77,9 @@ class ReviewRepositoryImpl implements ReviewRepository {
       final dto = ReviewResponseDto.fromJson(reviewResponse.data);
       return ReviewMapper.toDomain(dto);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to submit review: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -89,9 +88,9 @@ class ReviewRepositoryImpl implements ReviewRepository {
     try {
       await dio.delete(ApiEndpoints.gymReviews(gymId));
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to delete review: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -102,36 +101,5 @@ class ReviewRepositoryImpl implements ReviewRepository {
     // For now, we'll return true and let the backend handle it
     // In a future enhancement, we could call a dedicated eligibility endpoint
     return true;
-  }
-
-  /// Handle Dio errors and convert them to user-friendly exceptions
-  Exception _handleDioError(DioException e) {
-    if (e.response != null) {
-      final statusCode = e.response!.statusCode;
-      final data = e.response!.data;
-
-      switch (statusCode) {
-        case 400:
-          return Exception(data['message'] ?? 'Invalid request');
-        case 401:
-          return Exception('Unauthorized. Please log in.');
-        case 403:
-          return Exception(
-            data['message'] ?? 'You must have a subscription to review this gym',
-          );
-        case 404:
-          return Exception(data['message'] ?? 'Review not found');
-        case 500:
-          return Exception('Server error. Please try again later.');
-        default:
-          return Exception(data['message'] ?? 'An error occurred');
-      }
-    } else if (e.type == DioExceptionType.connectionTimeout ||
-        e.type == DioExceptionType.receiveTimeout) {
-      return Exception('Connection timeout. Please check your internet.');
-    } else if (e.type == DioExceptionType.connectionError) {
-      return Exception('No internet connection');
-    }
-    return Exception('An error occurred: ${e.message}');
   }
 }

@@ -2,14 +2,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../domain/review/entities/review.dart';
 import '../../../domain/review/repositories/review_repository.dart';
 import '../../../infrastructure/review/repositories/review_repository_impl.dart';
-import '../../../infrastructure/core/network/api_client.dart';
+import '../../../infrastructure/providers/auth_providers.dart';
 
 part 'review_notifier.g.dart';
 
 /// Provider for ReviewRepository
 @riverpod
 ReviewRepository reviewRepository(ReviewRepositoryRef ref) {
-  final dio = ApiClient.createDio();
+  final dio = ref.watch(authenticatedDioProvider);
   return ReviewRepositoryImpl(dio: dio);
 }
 
@@ -82,20 +82,13 @@ class UserReviewForGym extends _$UserReviewForGym {
   }
 
   /// Submit or update a review
-  Future<void> submitReview({
-    required double rating,
-    String? comment,
-  }) async {
+  Future<void> submitReview({required double rating, String? comment}) async {
     state = const AsyncLoading();
 
     try {
       final repository = ref.read(reviewRepositoryProvider);
       final review = await repository.submitReview(
-        SubmitReviewRequest(
-          gymId: _gymId,
-          rating: rating,
-          comment: comment,
-        ),
+        SubmitReviewRequest(gymId: _gymId, rating: rating, comment: comment),
       );
 
       state = AsyncData(review);

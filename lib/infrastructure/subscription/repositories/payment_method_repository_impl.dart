@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../domain/subscription/entities/payment_method.dart';
 import '../../../domain/subscription/repositories/payment_method_repository.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_error_mapper.dart';
 import '../dtos/response/payment_method_response_dto.dart';
 import '../mappers/payment_method_mapper.dart';
 
@@ -27,9 +28,9 @@ class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
         defaultPaymentMethodId: defaultPaymentMethodId,
       );
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to load payment methods: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -40,9 +41,9 @@ class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
       final dto = SetupIntentDto.fromJson(response.data);
       return dto.clientSecret;
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to create setup intent: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -51,9 +52,9 @@ class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
     try {
       await dio.delete(ApiEndpoints.removePaymentMethod(paymentMethodId));
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to remove payment method: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -62,29 +63,9 @@ class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
     try {
       await dio.put(ApiEndpoints.setDefaultPaymentMethod(paymentMethodId));
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to set default payment method: $e');
-    }
-  }
-
-  /// Handle Dio errors and convert to user-friendly exceptions
-  Exception _handleDioError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return Exception('Connection timeout. Please check your internet connection.');
-      case DioExceptionType.badResponse:
-        final statusCode = e.response?.statusCode;
-        final message = e.response?.data?['message'] ?? 'Request failed';
-        return Exception('$message (Status: $statusCode)');
-      case DioExceptionType.cancel:
-        return Exception('Request was cancelled');
-      case DioExceptionType.connectionError:
-        return Exception('No internet connection. Please check your network.');
-      default:
-        return Exception('Network error: ${e.message}');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 }

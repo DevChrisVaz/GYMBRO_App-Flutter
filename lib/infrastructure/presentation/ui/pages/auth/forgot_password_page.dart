@@ -6,6 +6,7 @@ import '../../atoms/atoms.dart';
 import '../../molecules/molecules.dart';
 import '../../templates/templates.dart';
 import '../../../../providers/providers.dart';
+import '../../../../../application/auth/ports/auth_repository_port.dart';
 
 /// Forgot password page - request password reset
 class ForgotPasswordPage extends ConsumerStatefulWidget {
@@ -37,11 +38,18 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     });
 
     try {
-      await ref.read(authNotifierProvider.notifier).requestPasswordReset(
-            email: _emailController.text.trim(),
-          );
+      final outcome = await ref
+          .read(authNotifierProvider.notifier)
+          .requestPasswordReset(email: _emailController.text.trim());
 
       if (mounted) {
+        if (outcome is AuthFailure<void>) {
+          setState(() {
+            _isLoading = false;
+            _errorMessage = outcome.failure.displayMessage;
+          });
+          return;
+        }
         setState(() {
           _isLoading = false;
           _emailSent = true;
@@ -49,7 +57,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
         // Show success message - the API always returns success for security
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('If an account exists with this email, you will receive a password reset link.'),
+            content: Text(
+              'If an account exists with this email, you will receive a password reset link.',
+            ),
           ),
         );
       }
@@ -107,16 +117,12 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
             const SizedBox(height: AppSpacing.spacing6),
             // Error message
             if (_errorMessage != null) ...[
-              AlertBanner.error(
-                title: _errorMessage!,
-              ),
+              AlertBanner.error(title: _errorMessage!),
               const SizedBox(height: AppSpacing.spacing4),
             ],
             // Success message
             if (_emailSent) ...[
-              AlertBanner.success(
-                title: 'Reset link sent! Check your email.',
-              ),
+              AlertBanner.success(title: 'Reset link sent! Check your email.'),
               const SizedBox(height: AppSpacing.spacing4),
             ],
             // Send reset link button

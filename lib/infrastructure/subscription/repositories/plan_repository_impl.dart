@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../domain/subscription/entities/plan.dart';
 import '../../../domain/subscription/repositories/plan_repository.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_error_mapper.dart';
 import '../dtos/response/plan_response_dto.dart';
 import '../mappers/plan_mapper.dart';
 
@@ -18,9 +19,9 @@ class PlanRepositoryImpl implements PlanRepository {
       final listDto = PlanListResponseDto.fromJson(response.data);
       return PlanMapper.toDomainList(listDto.plans);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to load plans: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -37,29 +38,9 @@ class PlanRepositoryImpl implements PlanRepository {
 
       return PlanMapper.toDomain(planDto);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to load plan: $e');
-    }
-  }
-
-  /// Handle Dio errors and convert to user-friendly exceptions
-  Exception _handleDioError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return Exception('Connection timeout. Please check your internet connection.');
-      case DioExceptionType.badResponse:
-        final statusCode = e.response?.statusCode;
-        final message = e.response?.data?['message'] ?? 'Request failed';
-        return Exception('$message (Status: $statusCode)');
-      case DioExceptionType.cancel:
-        return Exception('Request was cancelled');
-      case DioExceptionType.connectionError:
-        return Exception('No internet connection. Please check your network.');
-      default:
-        return Exception('Network error: ${e.message}');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 }

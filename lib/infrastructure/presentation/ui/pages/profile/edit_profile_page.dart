@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../config/theme/theme.dart';
 import '../../../../providers/auth_providers.dart';
 import '../../../../providers/auth_state.dart';
+import '../../../../../application/auth/ports/auth_repository_port.dart';
+import '../../../../../domain/auth/auth.dart';
 
 /// Edit profile page for updating user information
 class EditProfilePage extends ConsumerStatefulWidget {
@@ -179,9 +181,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark
-                      ? DarkAppColors.surfaceElevated2
-                      : Colors.white,
+                  color: isDark ? DarkAppColors.surfaceElevated2 : Colors.white,
                   width: 4,
                 ),
                 boxShadow: [
@@ -219,10 +219,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: backgroundColor,
-                    width: 3,
-                  ),
+                  border: Border.all(color: backgroundColor, width: 3),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.15),
@@ -268,7 +265,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: isDark
-              ? DarkAppColors.textMuted // slate-400
+              ? DarkAppColors
+                    .textMuted // slate-400
               : AppColors.neutral600, // slate-500
           letterSpacing: 1.2,
         ),
@@ -293,9 +291,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: isDark
-                  ? AppColors.neutral300
-                  : AppColors.neutral800,
+              color: isDark ? AppColors.neutral300 : AppColors.neutral800,
             ),
           ),
         ),
@@ -318,10 +314,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                color: AppColors.primary500,
-                width: 2,
-              ),
+              borderSide: BorderSide(color: AppColors.primary500, width: 2),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -338,7 +331,11 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     );
   }
 
-  Widget _buildPhoneField(bool isDark, Color inputBackground, Color borderColor) {
+  Widget _buildPhoneField(
+    bool isDark,
+    Color inputBackground,
+    Color borderColor,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -349,9 +346,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: isDark
-                  ? AppColors.neutral300
-                  : AppColors.neutral800,
+              color: isDark ? AppColors.neutral300 : AppColors.neutral800,
             ),
           ),
         ),
@@ -437,7 +432,11 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     );
   }
 
-  Widget _buildEmailField(bool isDark, Color inputBackground, Color borderColor) {
+  Widget _buildEmailField(
+    bool isDark,
+    Color inputBackground,
+    Color borderColor,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -448,9 +447,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: isDark
-                  ? AppColors.neutral300
-                  : AppColors.neutral800,
+              color: isDark ? AppColors.neutral300 : AppColors.neutral800,
             ),
           ),
         ),
@@ -459,7 +456,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           style: TextStyle(
             fontSize: 16,
             color: isDark
-                ? DarkAppColors.textMuted // slate-400
+                ? DarkAppColors
+                      .textMuted // slate-400
                 : AppColors.neutral600, // slate-500
           ),
           decoration: InputDecoration(
@@ -506,11 +504,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                     color: AppColors.warning500, // amber-500
                   ),
                   SizedBox(width: 12),
-                  Icon(
-                    Icons.lock,
-                    size: 20,
-                    color: DarkAppColors.textMuted,
-                  ),
+                  Icon(Icons.lock, size: 20, color: DarkAppColors.textMuted),
                 ],
               ),
             ),
@@ -532,9 +526,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: isDark
-                      ? AppColors.warning500
-                      : AppColors.warning600,
+                  color: isDark ? AppColors.warning500 : AppColors.warning600,
                 ),
               ),
             ],
@@ -574,9 +566,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             ),
             Icon(
               Icons.chevron_right,
-              color: isDark
-                  ? DarkAppColors.textMuted
-                  : AppColors.neutral600,
+              color: isDark ? DarkAppColors.textMuted : AppColors.neutral600,
             ),
           ],
         ),
@@ -591,7 +581,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       },
       style: OutlinedButton.styleFrom(
         foregroundColor: isDark
-            ? AppColors.error500 // red-500
+            ? AppColors
+                  .error500 // red-500
             : AppColors.error600, // red-600
         backgroundColor: isDark
             ? AppColors.error500.withValues(alpha: 0.1)
@@ -602,9 +593,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               : AppColors.error100, // red-200
         ),
         padding: const EdgeInsets.symmetric(vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       child: Text(
         'Delete Account',
@@ -612,7 +601,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           fontSize: 14,
           fontWeight: FontWeight.bold,
           color: isDark
-              ? AppColors.error500 // red-500
+              ? AppColors
+                    .error500 // red-500
               : AppColors.error600, // red-600
         ),
       ),
@@ -625,21 +615,26 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     final fullName =
         '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}'
             .trim();
-    final phoneNumber =
-        _phoneController.text.isNotEmpty ? _phoneController.text : null;
+    final phoneNumber = _phoneController.text.isNotEmpty
+        ? _phoneController.text
+        : null;
 
-    final success = await ref.read(authNotifierProvider.notifier).updateProfile(
+    final outcome = await ref
+        .read(authNotifierProvider.notifier)
+        .updateProfile(
           fullName: fullName.isNotEmpty ? fullName : null,
           phoneNumber: phoneNumber,
         );
 
     setState(() => _isLoading = false);
 
-    if (success && mounted) {
+    if (outcome is AuthSuccess<User> && mounted) {
       context.pop();
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to update profile')),
+        SnackBar(
+          content: Text((outcome as AuthFailure<User>).failure.displayMessage),
+        ),
       );
     }
   }

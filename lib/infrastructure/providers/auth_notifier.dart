@@ -11,9 +11,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier({
     required AuthRepositoryPort authRepository,
     required SecureStoragePort secureStorage,
-  })  : _authRepository = authRepository,
-        _secureStorage = secureStorage,
-        super(const AuthInitial()) {
+  }) : _authRepository = authRepository,
+       _secureStorage = secureStorage,
+       super(const AuthInitial()) {
     // Check for existing session on initialization
     _checkExistingSession();
   }
@@ -53,13 +53,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
         secureStorage: _secureStorage,
       );
 
-      final result = await handler.execute(LoginCommand(
-        email: email,
-        password: password,
-        ipAddress: 'mobile',
-        userAgent: 'GYMBRO App',
-        deviceId: deviceId,
-      ));
+      final result = await handler.execute(
+        LoginCommand(
+          email: email,
+          password: password,
+          ipAddress: 'mobile',
+          userAgent: 'GYMBRO App',
+          deviceId: deviceId,
+        ),
+      );
 
       if (result is AuthSuccess<LoginResult>) {
         final loginResult = result.data;
@@ -73,7 +75,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
     } catch (e) {
       // Handle network errors and other exceptions
-      state = AuthError('Network error: Unable to connect to server. Please check your connection and try again.');
+      state = AuthError(
+        'Network error: Unable to connect to server. Please check your connection and try again.',
+      );
     }
   }
 
@@ -91,15 +95,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
         secureStorage: _secureStorage,
       );
 
-      final result = await handler.execute(RegisterCommand(
-        fullName: fullName,
-        email: email,
-        password: password,
-        dateOfBirth: dateOfBirth,
-        termsAcceptedAt: DateTime.now(),
-        ipAddress: 'mobile',
-        userAgent: 'GYMBRO App',
-      ));
+      final result = await handler.execute(
+        RegisterCommand(
+          fullName: fullName,
+          email: email,
+          password: password,
+          dateOfBirth: dateOfBirth,
+          termsAcceptedAt: DateTime.now(),
+          ipAddress: 'mobile',
+          userAgent: 'GYMBRO App',
+        ),
+      );
 
       if (result is AuthSuccess<LoginSuccessResult>) {
         state = AuthAuthenticated(result.data.user);
@@ -107,7 +113,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = AuthError(result.message);
       }
     } catch (e) {
-      state = AuthError('Network error: Unable to connect to server. Please check your connection and try again.');
+      state = AuthError(
+        'Network error: Unable to connect to server. Please check your connection and try again.',
+      );
     }
   }
 
@@ -124,13 +132,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
         secureStorage: _secureStorage,
       );
 
-      final result = await handler.execute(VerifyMfaCommand(
-        mfaToken: mfaToken,
-        code: code,
-        ipAddress: 'mobile',
-        userAgent: 'GYMBRO App',
-        deviceId: deviceId,
-      ));
+      final result = await handler.execute(
+        VerifyMfaCommand(
+          mfaToken: mfaToken,
+          code: code,
+          ipAddress: 'mobile',
+          userAgent: 'GYMBRO App',
+          deviceId: deviceId,
+        ),
+      );
 
       if (result is AuthSuccess<LoginSuccessResult>) {
         state = AuthAuthenticated(result.data.user);
@@ -138,7 +148,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = AuthError(result.message);
       }
     } catch (e) {
-      state = AuthError('Network error: Unable to connect to server. Please check your connection and try again.');
+      state = AuthError(
+        'Network error: Unable to connect to server. Please check your connection and try again.',
+      );
     }
   }
 
@@ -148,10 +160,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       secureStorage: _secureStorage,
     );
 
-    await handler.execute(LogoutCommand(
-      sessionId: '',
-      allDevices: allDevices,
-    ));
+    await handler.execute(LogoutCommand(sessionId: '', allDevices: allDevices));
 
     // Clear biometric preference on logout
     await _secureStorage.clearBiometricPreference();
@@ -170,11 +179,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
       secureStorage: _secureStorage,
     );
 
-    final result = await handler.execute(RefreshSessionCommand(
-      refreshToken: refreshToken,
-      ipAddress: 'mobile',
-      userAgent: 'GYMBRO App',
-    ));
+    final result = await handler.execute(
+      RefreshSessionCommand(
+        refreshToken: refreshToken,
+        ipAddress: 'mobile',
+        userAgent: 'GYMBRO App',
+      ),
+    );
 
     final success = result is AuthSuccess<AuthTokens>;
     return success;
@@ -183,37 +194,51 @@ class AuthNotifier extends StateNotifier<AuthState> {
   void handleSessionExpired() {
     _secureStorage.clearAll();
     _secureStorage.clearBiometricPreference();
-    state = const AuthUnauthenticated(message: 'Session expired. Please login again.');
+    state = const AuthUnauthenticated(
+      message: 'Session expired. Please login again.',
+    );
   }
 
-  Future<void> requestPasswordReset({required String email}) async {
+  Future<AuthResult<void>> requestPasswordReset({required String email}) async {
     final handler = RequestPasswordResetHandler(
       authRepository: _authRepository,
     );
 
-    await handler.execute(RequestPasswordResetCommand(
-      email: email,
-      ipAddress: 'mobile',
-      userAgent: 'GYMBRO App',
-    ));
+    final result = await handler.execute(
+      RequestPasswordResetCommand(
+        email: email,
+        ipAddress: 'mobile',
+        userAgent: 'GYMBRO App',
+      ),
+    );
+
+    // This endpoint deliberately conceals a missing account, but no other
+    // failure is discarded: callers receive the original typed outcome.
+    if (result is AuthFailure<void> &&
+        result.failure.statusCode == 404 &&
+        result.failure.code == 'NOT_FOUND') {
+      return const AuthSuccess(null);
+    }
+
+    return result;
   }
 
-  Future<bool> resetPassword({
+  Future<AuthResult<void>> resetPassword({
     required String token,
     required String newPassword,
   }) async {
-    final handler = ResetPasswordHandler(
-      authRepository: _authRepository,
+    final handler = ResetPasswordHandler(authRepository: _authRepository);
+
+    final result = await handler.execute(
+      ResetPasswordCommand(
+        token: token,
+        newPassword: newPassword,
+        ipAddress: 'mobile',
+        userAgent: 'GYMBRO App',
+      ),
     );
 
-    final result = await handler.execute(ResetPasswordCommand(
-      token: token,
-      newPassword: newPassword,
-      ipAddress: 'mobile',
-      userAgent: 'GYMBRO App',
-    ));
-
-    return result is AuthSuccess<void>;
+    return result;
   }
 
   void clearError() {
@@ -222,55 +247,41 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<MfaSetup?> initiateMfaSetup() async {
-    final handler = SetupMfaHandler(
-      authRepository: _authRepository,
-    );
+  Future<AuthResult<MfaSetup>> initiateMfaSetup() async {
+    final handler = SetupMfaHandler(authRepository: _authRepository);
 
-    final result = await handler.executeInitiate(const InitiateMfaSetupCommand());
-
-    if (result is AuthSuccess<MfaSetup>) {
-      return result.data;
-    }
-    return null;
+    return handler.executeInitiate(const InitiateMfaSetupCommand());
   }
 
-  Future<MfaBackupCodes?> completeMfaSetup({
+  Future<AuthResult<MfaBackupCodes>> completeMfaSetup({
     required String mfaToken,
     required String totpCode,
   }) async {
-    final handler = SetupMfaHandler(
-      authRepository: _authRepository,
+    final handler = SetupMfaHandler(authRepository: _authRepository);
+
+    return handler.executeComplete(
+      CompleteMfaSetupCommand(
+        mfaToken: mfaToken,
+        totpCode: totpCode,
+        ipAddress: 'mobile',
+        userAgent: 'GYMBRO App',
+      ),
     );
-
-    final result = await handler.executeComplete(CompleteMfaSetupCommand(
-      mfaToken: mfaToken,
-      totpCode: totpCode,
-      ipAddress: 'mobile',
-      userAgent: 'GYMBRO App',
-    ));
-
-    if (result is AuthSuccess<MfaBackupCodes>) {
-      return result.data;
-    }
-    return null;
   }
 
-  Future<bool> disableMfa({required String password}) async {
-    final handler = DisableMfaHandler(
-      authRepository: _authRepository,
+  Future<AuthResult<void>> disableMfa({required String password}) async {
+    final handler = DisableMfaHandler(authRepository: _authRepository);
+
+    return handler.execute(
+      DisableMfaCommand(
+        password: password,
+        ipAddress: 'mobile',
+        userAgent: 'GYMBRO App',
+      ),
     );
-
-    final result = await handler.execute(DisableMfaCommand(
-      password: password,
-      ipAddress: 'mobile',
-      userAgent: 'GYMBRO App',
-    ));
-
-    return result is AuthSuccess<void>;
   }
 
-  Future<bool> updateProfile({
+  Future<AuthResult<User>> updateProfile({
     String? fullName,
     String? phoneNumber,
     String? avatarUrl,
@@ -284,10 +295,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (result is AuthSuccess<User>) {
       await _secureStorage.saveUser(result.data);
       state = AuthAuthenticated(result.data);
-      return true;
     }
 
-    return false;
+    return result;
   }
 
   Future<void> refreshCurrentUser() async {

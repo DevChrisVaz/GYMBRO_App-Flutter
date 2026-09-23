@@ -9,6 +9,7 @@ import '../../organisms/organisms.dart';
 import '../../templates/templates.dart';
 import '../../../../providers/providers.dart';
 import '../../../../../domain/auth/auth.dart';
+import '../../../../../application/auth/ports/auth_repository_port.dart';
 
 /// Steps in the MFA setup process
 enum MfaSetupStep { loading, qrCode, verification, success }
@@ -41,19 +42,20 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
   }
 
   Future<void> _initiateMfaSetup() async {
-    final mfaSetup = await ref
+    final outcome = await ref
         .read(authNotifierProvider.notifier)
         .initiateMfaSetup();
 
     if (mounted) {
-      if (mfaSetup != null) {
+      if (outcome is AuthSuccess<MfaSetup>) {
         setState(() {
-          _mfaSetup = mfaSetup;
+          _mfaSetup = outcome.data;
           _currentStep = MfaSetupStep.qrCode;
         });
       } else {
         setState(() {
-          _errorMessage = 'Failed to initiate MFA setup. Please try again.';
+          _errorMessage =
+              (outcome as AuthFailure<MfaSetup>).failure.displayMessage;
           _currentStep = MfaSetupStep.qrCode;
         });
       }
@@ -117,14 +119,14 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
       _isResending = true;
     });
 
-    final backupCodes = await ref
+    final outcome = await ref
         .read(authNotifierProvider.notifier)
         .completeMfaSetup(mfaToken: mfaToken, totpCode: _otpCode);
 
     if (mounted) {
-      if (backupCodes != null) {
+      if (outcome is AuthSuccess<MfaBackupCodes>) {
         setState(() {
-          _backupCodes = backupCodes;
+          _backupCodes = outcome.data;
           _currentStep = MfaSetupStep.success;
           _isResending = false;
         });
@@ -132,7 +134,8 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
       } else {
         setState(() {
           _hasError = true;
-          _errorMessage = 'Invalid code. Please try again.';
+          _errorMessage =
+              (outcome as AuthFailure<MfaBackupCodes>).failure.displayMessage;
           _isResending = false;
         });
       }

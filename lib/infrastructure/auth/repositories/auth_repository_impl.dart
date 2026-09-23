@@ -55,7 +55,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
         LoginSuccessResult(tokens: mapped.tokens, user: mapped.user),
       );
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -99,7 +99,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
         LoginSuccessResult(tokens: mapped.tokens, user: mapped.user),
       );
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -120,7 +120,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       return const AuthSuccess(null);
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -152,7 +152,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
         ),
       );
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -173,7 +173,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       return AuthSuccess(AuthDtoMapper.mapUser(dto));
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -194,7 +194,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       return AuthSuccess(AuthDtoMapper.mapMfaSetup(dto));
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -221,7 +221,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       return AuthSuccess(AuthDtoMapper.mapMfaBackupCodes(dto));
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -254,7 +254,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
         LoginSuccessResult(tokens: mapped.tokens, user: mapped.user),
       );
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -277,7 +277,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       return const AuthSuccess(null);
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -296,11 +296,13 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       return const AuthSuccess(null);
     } on DioException catch (e) {
-      // Don't expose whether email exists
-      if (e.response?.statusCode == 404) {
+      final failure = ApiErrorMapper.toFailure(e);
+      // The endpoint deliberately treats a missing account as a successful
+      // request so the UI cannot be used to enumerate registered addresses.
+      if (failure.statusCode == 404 && failure.code == 'NOT_FOUND') {
         return const AuthSuccess(null);
       }
-      return _handleDioError(e);
+      return AuthFailure(failure);
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -320,7 +322,7 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       );
       return const AuthSuccess(null);
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
@@ -349,13 +351,9 @@ class AuthRepositoryImpl implements AuthRepositoryPort {
       // Fetch updated user profile
       return getCurrentUser();
     } on DioException catch (e) {
-      return _handleDioError(e);
+      return AuthFailure(ApiErrorMapper.toFailure(e));
     } catch (e) {
       return AuthFailure(ApiErrorMapper.toFailure(e));
     }
-  }
-
-  AuthFailure<T> _handleDioError<T>(DioException e) {
-    return AuthFailure(ApiErrorMapper.toFailure(e));
   }
 }

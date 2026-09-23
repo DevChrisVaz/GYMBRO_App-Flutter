@@ -6,6 +6,7 @@ import '../../atoms/atoms.dart';
 import '../../molecules/molecules.dart';
 import '../../templates/templates.dart';
 import '../../../../providers/providers.dart';
+import '../../../../../application/auth/ports/auth_repository_port.dart';
 
 /// Reset password page - create new password
 class ResetPasswordPage extends ConsumerStatefulWidget {
@@ -74,13 +75,19 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     setState(() {
       _passwordStrength = strength;
       _requirements = [
-        PasswordRequirement(label: 'At least 8 characters', isMet: hasMinLength),
+        PasswordRequirement(
+          label: 'At least 8 characters',
+          isMet: hasMinLength,
+        ),
         PasswordRequirement(label: 'Contains a number', isMet: hasNumber),
         PasswordRequirement(
           label: 'Uppercase & lowercase letters',
           isMet: hasUppercase && hasLowercase,
         ),
-        PasswordRequirement(label: 'Contains a special character', isMet: hasSpecialChar),
+        PasswordRequirement(
+          label: 'Contains a special character',
+          isMet: hasSpecialChar,
+        ),
       ];
     });
   }
@@ -90,7 +97,10 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
 
     final token = widget.token;
     if (token == null || token.isEmpty) {
-      setState(() => _errorMessage = 'Invalid reset token. Please request a new password reset link.');
+      setState(
+        () => _errorMessage =
+            'Invalid reset token. Please request a new password reset link.',
+      );
       return;
     }
 
@@ -100,17 +110,19 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     });
 
     try {
-      final success = await ref.read(authNotifierProvider.notifier).resetPassword(
-            token: token,
-            newPassword: _passwordController.text,
-          );
+      final outcome = await ref
+          .read(authNotifierProvider.notifier)
+          .resetPassword(token: token, newPassword: _passwordController.text);
 
       if (mounted) {
         setState(() => _isLoading = false);
-        if (success) {
+        if (outcome is AuthSuccess<void>) {
           context.go('/password-reset-success');
         } else {
-          setState(() => _errorMessage = 'Failed to reset password. The link may have expired.');
+          setState(
+            () => _errorMessage =
+                (outcome as AuthFailure<void>).failure.displayMessage,
+          );
         }
       }
     } catch (e) {
@@ -138,7 +150,8 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             // Header
             const PageHeader(
               title: 'Reset Password',
-              subtitle: 'Create a strong password for your account to get back to your gains.',
+              subtitle:
+                  'Create a strong password for your account to get back to your gains.',
             ),
             const SizedBox(height: AppSpacing.spacing6),
             // New password field
@@ -182,9 +195,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             const SizedBox(height: AppSpacing.spacing6),
             // Error message
             if (_errorMessage != null) ...[
-              AlertBanner.error(
-                title: _errorMessage!,
-              ),
+              AlertBanner.error(title: _errorMessage!),
               const SizedBox(height: AppSpacing.spacing4),
             ],
             // Reset password button

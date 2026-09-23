@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../domain/subscription/entities/subscription.dart';
 import '../../../domain/subscription/repositories/subscription_repository.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_error_mapper.dart';
 import '../dtos/request/subscribe_to_plan_request_dto.dart';
 import '../dtos/request/apply_promo_code_request_dto.dart';
 import '../dtos/response/subscription_response_dto.dart';
@@ -16,7 +17,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   SubscriptionRepositoryImpl({required this.dio});
 
   @override
-  Future<List<Subscription>> getUserSubscriptions({bool activeOnly = false}) async {
+  Future<List<Subscription>> getUserSubscriptions({
+    bool activeOnly = false,
+  }) async {
     try {
       final response = await dio.get(
         ApiEndpoints.subscriptions,
@@ -25,22 +28,24 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       final listDto = SubscriptionListResponseDto.fromJson(response.data);
       return SubscriptionMapper.toDomainList(listDto.subscriptions);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to load subscriptions: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
   @override
   Future<Subscription> getSubscriptionById(String subscriptionId) async {
     try {
-      final response = await dio.get(ApiEndpoints.subscriptionDetails(subscriptionId));
+      final response = await dio.get(
+        ApiEndpoints.subscriptionDetails(subscriptionId),
+      );
       final dto = SubscriptionResponseDto.fromJson(response.data);
       return SubscriptionMapper.toDomain(dto);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to load subscription: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -64,9 +69,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       final resultDto = SubscriptionResultDto.fromJson(response.data);
       return SubscriptionMapper.toDomain(resultDto.subscription);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to subscribe: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -79,14 +84,16 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
         data: requestDto.toJson(),
       );
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to cancel subscription: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
   @override
-  Future<Subscription> renewSubscription(RenewSubscriptionRequest request) async {
+  Future<Subscription> renewSubscription(
+    RenewSubscriptionRequest request,
+  ) async {
     try {
       final requestDto = RenewSubscriptionRequestDto(
         paymentMethodId: request.paymentMethodId,
@@ -100,9 +107,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       final resultDto = SubscriptionResultDto.fromJson(response.data);
       return SubscriptionMapper.toDomain(resultDto.subscription);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to renew subscription: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -115,9 +122,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
         data: requestDto.toJson(),
       );
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to pause subscription: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -126,9 +133,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     try {
       await dio.post(ApiEndpoints.resumeSubscription(subscriptionId));
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to resume subscription: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -140,10 +147,7 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     try {
       final response = await dio.get(
         ApiEndpoints.subscriptionHistory,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       final listDto = SubscriptionHistoryListDto.fromJson(response.data);
@@ -152,14 +156,17 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
         totalCount: listDto.totalCount,
       );
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to load subscription history: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
   @override
-  Future<PromoCodeResult> applyPromoCode(String subscriptionId, String promoCode) async {
+  Future<PromoCodeResult> applyPromoCode(
+    String subscriptionId,
+    String promoCode,
+  ) async {
     try {
       final requestDto = ApplyPromoCodeRequestDto(promoCode: promoCode);
       final response = await dio.post(
@@ -176,29 +183,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
         message: dto.message,
       );
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to apply promo code: $e');
-    }
-  }
-
-  /// Handle Dio errors and convert to user-friendly exceptions
-  Exception _handleDioError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return Exception('Connection timeout. Please check your internet connection.');
-      case DioExceptionType.badResponse:
-        final statusCode = e.response?.statusCode;
-        final message = e.response?.data?['message'] ?? 'Request failed';
-        return Exception('$message (Status: $statusCode)');
-      case DioExceptionType.cancel:
-        return Exception('Request was cancelled');
-      case DioExceptionType.connectionError:
-        return Exception('No internet connection. Please check your network.');
-      default:
-        return Exception('Network error: ${e.message}');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 }

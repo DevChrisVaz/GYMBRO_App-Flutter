@@ -4,6 +4,7 @@ import '../../../domain/gym/ports/gym_repository_port.dart';
 import '../../../domain/gym/value_objects/geo_location.dart';
 import '../../../domain/gym/value_objects/gym_filters.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_error_mapper.dart';
 import '../dtos/response/paginated_gyms_dto.dart';
 import '../dtos/response/gym_summary_dto.dart';
 import '../mappers/gym_dto_mapper.dart';
@@ -23,10 +24,7 @@ class GymRepositoryImpl implements GymRepositoryPort {
   }) async {
     try {
       // Build query parameters
-      final queryParams = <String, dynamic>{
-        'page': page,
-        'pageSize': pageSize,
-      };
+      final queryParams = <String, dynamic>{'page': page, 'pageSize': pageSize};
 
       // Add location parameters
       if (location != null) {
@@ -58,12 +56,14 @@ class GymRepositoryImpl implements GymRepositoryPort {
         queryParameters: queryParams,
       );
 
-      final dto = PaginatedGymsDto.fromJson(response.data as Map<String, dynamic>);
+      final dto = PaginatedGymsDto.fromJson(
+        response.data as Map<String, dynamic>,
+      );
       return GymDtoMapper.mapPaginatedGyms(dto);
     } on DioException catch (e) {
-      throw Exception('Failed to browse gyms: ${e.message}');
+      throw ApiErrorMapper.toFailure(e);
     } catch (e) {
-      throw Exception('Failed to browse gyms: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -75,12 +75,13 @@ class GymRepositoryImpl implements GymRepositoryPort {
       final dto = GymSummaryDto.fromJson(response.data as Map<String, dynamic>);
       return GymDtoMapper.mapGymSummary(dto);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404) {
+      final failure = ApiErrorMapper.toFailure(e);
+      if (failure.statusCode == 404 && failure.code == 'NOT_FOUND') {
         return null;
       }
-      throw Exception('Failed to get gym details: ${e.message}');
+      throw failure;
     } catch (e) {
-      throw Exception('Failed to get gym details: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 }
