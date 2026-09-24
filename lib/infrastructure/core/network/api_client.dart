@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'api_error_mapper.dart';
 import 'api_failure.dart';
 import 'api_endpoints.dart';
+import 'safe_network_log_interceptor.dart';
 
 /// Creates and configures the Dio HTTP client
 class ApiClient {
@@ -28,23 +29,14 @@ class ApiClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onError: (error, handler) {
-          handler.next(error.copyWith(error: ApiFailure.fromDio(error)));
+          handler.next(ApiErrorMapper.attachFailure(error));
         },
       ),
     );
 
-    // Add logging interceptor in debug mode
-    dio.interceptors.add(
-      LogInterceptor(
-        request: true,
-        requestHeader: true,
-        requestBody: true,
-        responseHeader: true,
-        responseBody: true,
-        error: true,
-        logPrint: (obj) => debugPrint('[Dio] $obj'),
-      ),
-    );
+    if (kDebugMode) {
+      dio.interceptors.add(SafeNetworkLogInterceptor());
+    }
 
     // Add custom interceptors
     if (interceptors != null) {

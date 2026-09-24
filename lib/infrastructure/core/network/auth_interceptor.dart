@@ -1,37 +1,38 @@
-import 'dart:async';
 import 'package:dio/dio.dart';
+
 import '../../../application/auth/ports/secure_storage_port.dart';
 import 'api_endpoints.dart';
+import 'api_error_mapper.dart';
 
-/// Interceptor that handles auth token injection and refresh
+/// Interceptor that handles auth token injection and one shared refresh.
 class AuthInterceptor extends Interceptor {
   final SecureStoragePort _secureStorage;
   final Future<bool> Function() _onTokenRefresh;
   final void Function() _onSessionExpired;
+  final Dio _retryDio;
 
-  bool _isRefreshing = false;
-  final List<_RetryRequest> _pendingRequests = [];
+  Future<bool>? _refreshFuture;
 
   AuthInterceptor({
     required SecureStoragePort secureStorage,
     required Future<bool> Function() onTokenRefresh,
     required void Function() onSessionExpired,
-  })  : _secureStorage = secureStorage,
-        _onTokenRefresh = onTokenRefresh,
-        _onSessionExpired = onSessionExpired;
+    HttpClientAdapter? retryAdapter,
+  }) : _secureStorage = secureStorage,
+       _onTokenRefresh = onTokenRefresh,
+       _onSessionExpired = onSessionExpired,
+       _retryDio = _createRetryDio(retryAdapter);
 
   @override
   void onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    // Skip auth header for public endpoints
     if (_isPublicEndpoint(options.path)) {
       handler.next(options);
       return;
     }
 
-    // Add auth token
     final token = await _secureStorage.getAccessToken();
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';
@@ -42,67 +43,49 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    // Only handle 401 errors for authenticated endpoints
-    if (err.response?.statusCode != 401 || _isPublicEndpoint(err.requestOptions.path)) {
+    if (err.response?.statusCode != 401 ||
+        _isPublicEndpoint(err.requestOptions.path)) {
       handler.next(err);
       return;
     }
 
-    // If already refreshing, queue the request
-    if (_isRefreshing) {
-      _pendingRequests.add(_RetryRequest(
-        requestOptions: err.requestOptions,
-        handler: handler,
-      ));
-      return;
-    }
-
-    _isRefreshing = true;
+    final refreshFuture = _refreshFuture ??= _refreshSession();
 
     try {
-      // Attempt to refresh token
-      final refreshed = await _onTokenRefresh();
-
-      if (refreshed) {
-        // Retry original request with new token
-        final newToken = await _secureStorage.getAccessToken();
-        if (newToken != null) {
-          err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
-        }
-
-        // Retry the original request with a new Dio instance
-        final dio = Dio(BaseOptions(
-          baseUrl: err.requestOptions.baseUrl,
-          connectTimeout: err.requestOptions.connectTimeout,
-          receiveTimeout: err.requestOptions.receiveTimeout,
-          sendTimeout: err.requestOptions.sendTimeout,
-        ));
-
-        try {
-          final response = await dio.fetch(err.requestOptions);
-          handler.resolve(response);
-
-          // Retry pending requests
-          _retryPendingRequests();
-        } catch (retryError) {
-          handler.reject(retryError is DioException ? retryError : DioException(
-            requestOptions: err.requestOptions,
-            error: retryError,
-          ));
-        }
-      } else {
-        // Refresh failed, session expired
-        _onSessionExpired();
-        _clearPendingRequests(err);
-        handler.next(err);
+      final refreshed = await refreshFuture;
+      if (!refreshed) {
+        handler.reject(ApiErrorMapper.attachFailure(err));
+        return;
       }
-    } catch (e) {
-      // Refresh failed
-      _onSessionExpired();
-      _clearPendingRequests(err);
-      handler.next(err);
+
+      final newToken = await _secureStorage.getAccessToken();
+      if (newToken != null) {
+        err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
+      }
+
+      try {
+        final response = await _retryDio.fetch<dynamic>(err.requestOptions);
+        handler.resolve(response);
+      } catch (retryError) {
+        handler.reject(_mappedDioException(retryError, err.requestOptions));
+      }
     } finally {
-      _isRefreshing = false;
+      if (identical(_refreshFuture, refreshFuture)) {
+        _refreshFuture = null;
+      }
+    }
+  }
+
+  Future<bool> _refreshSession() async {
+    try {
+      final refreshed = await _onTokenRefresh();
+      if (!refreshed) {
+        _onSessionExpired();
+      }
+      return refreshed;
+    } catch (_) {
+      _onSessionExpired();
+      return false;
     }
   }
 
@@ -118,50 +101,31 @@ class AuthInterceptor extends Interceptor {
     return publicEndpoints.any((endpoint) => path.contains(endpoint));
   }
 
-  void _retryPendingRequests() async {
-    final requests = List<_RetryRequest>.from(_pendingRequests);
-    _pendingRequests.clear();
-
-    for (final request in requests) {
-      try {
-        final newToken = await _secureStorage.getAccessToken();
-        if (newToken != null) {
-          request.requestOptions.headers['Authorization'] = 'Bearer $newToken';
-        }
-
-        final dio = Dio(BaseOptions(
-          baseUrl: request.requestOptions.baseUrl,
-          connectTimeout: request.requestOptions.connectTimeout,
-          receiveTimeout: request.requestOptions.receiveTimeout,
-          sendTimeout: request.requestOptions.sendTimeout,
-        ));
-        final response = await dio.fetch(request.requestOptions);
-        request.handler.resolve(response);
-      } catch (e) {
-        request.handler.reject(
-          DioException(
-            requestOptions: request.requestOptions,
-            error: e,
-          ),
-        );
-      }
+  static Dio _createRetryDio(HttpClientAdapter? retryAdapter) {
+    final dio = Dio();
+    if (retryAdapter != null) {
+      dio.httpClientAdapter = retryAdapter;
     }
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onError: (error, handler) {
+          handler.next(ApiErrorMapper.attachFailure(error));
+        },
+      ),
+    );
+    return dio;
   }
 
-  void _clearPendingRequests(DioException error) {
-    for (final request in _pendingRequests) {
-      request.handler.reject(error);
+  static DioException _mappedDioException(
+    Object error,
+    RequestOptions requestOptions,
+  ) {
+    if (error is DioException) {
+      return ApiErrorMapper.attachFailure(error);
     }
-    _pendingRequests.clear();
+    return DioException(
+      requestOptions: requestOptions,
+      error: ApiErrorMapper.toFailure(error),
+    );
   }
-}
-
-class _RetryRequest {
-  final RequestOptions requestOptions;
-  final ErrorInterceptorHandler handler;
-
-  _RetryRequest({
-    required this.requestOptions,
-    required this.handler,
-  });
 }

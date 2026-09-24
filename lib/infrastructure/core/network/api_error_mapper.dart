@@ -15,4 +15,9 @@ class ApiErrorMapper {
     }
     return ApiFailure.unknown();
   }
+
+  /// Preserves Dio's transport context while ensuring application code only
+  /// receives a normalized failure through [DioException.error].
+  static DioException attachFailure(DioException error) =>
+      error.copyWith(error: toFailure(error));
 }
