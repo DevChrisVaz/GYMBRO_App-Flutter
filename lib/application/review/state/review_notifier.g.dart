@@ -6,7 +6,7 @@ part of 'review_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$reviewRepositoryHash() => r'3988e7af900f66a85041babd32fa14146b593d73';
+String _$reviewRepositoryHash() => r'a5add0dfd4fee6c6eced6eded9c2fd737e128b87';
 
 /// Provider for ReviewRepository
 ///
@@ -25,7 +25,7 @@ final reviewRepositoryProvider = AutoDisposeProvider<ReviewRepository>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef ReviewRepositoryRef = AutoDisposeProviderRef<ReviewRepository>;
-String _$gymReviewsHash() => r'bcd760b6804c56953f23e4767355d26095f5e355';
+String _$gymReviewsHash() => r'5ed1ec8ef6ef5dd79683f0102e78e118215db711';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -190,7 +190,7 @@ class _GymReviewsProviderElement
   String get gymId => (origin as GymReviewsProvider).gymId;
 }
 
-String _$userReviewForGymHash() => r'3d0de1d193a7d888b66581f7ddb4f6b959c5ca52';
+String _$userReviewForGymHash() => r'3535eb60f37f737deb84250b9dfdc23464a3b4f6';
 
 abstract class _$UserReviewForGym
     extends BuildlessAutoDisposeAsyncNotifier<Review?> {

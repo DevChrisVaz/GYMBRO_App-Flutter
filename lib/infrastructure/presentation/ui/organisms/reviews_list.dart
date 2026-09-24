@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../config/theme/theme.dart';
 import '../molecules/review_card.dart';
 import '../atoms/rating_stars.dart';
@@ -76,7 +77,8 @@ class _ReviewsListState extends ConsumerState<ReviewsList> {
         );
       },
       loading: () => _buildLoadingState(),
-      error: (error, stackTrace) => _buildErrorState(isDark, error.toString()),
+      error: (error, stackTrace) =>
+          _buildErrorState(isDark, ApiFailurePresenter.messageFor(error)),
     );
   }
 
@@ -324,7 +326,7 @@ class _ReviewsListState extends ConsumerState<ReviewsList> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to delete review: $e'),
+            content: Text(ApiFailurePresenter.messageFor(e)),
             backgroundColor: AppColors.error500,
           ),
         );

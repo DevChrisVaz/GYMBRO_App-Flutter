@@ -4,6 +4,8 @@ import '../../../domain/access/entities/qr_code.dart';
 import '../../../domain/access/repositories/access_repository.dart';
 import '../../../infrastructure/access/repositories/access_repository_impl.dart';
 import '../../../infrastructure/providers/auth_providers.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
+import '../../../infrastructure/core/network/api_failure.dart';
 
 part 'qr_code_notifier.g.dart';
 
@@ -42,9 +44,11 @@ class QRCodeExpired extends QRCodeState {
 }
 
 class QRCodeError extends QRCodeState {
-  final String message;
+  final ApiFailure failure;
 
-  const QRCodeError(this.message);
+  const QRCodeError(this.failure);
+
+  String get message => failure.displayMessage;
 }
 
 /// Notifier for managing QR code generation with countdown timer
@@ -79,7 +83,7 @@ class QRCodeGenerator extends _$QRCodeGenerator {
       final qrCode = await repository.generateQRCode(request);
       _startCountdown(qrCode);
     } catch (e) {
-      state = QRCodeError(e.toString());
+      state = QRCodeError(ApiErrorMapper.toFailure(e));
     }
   }
 

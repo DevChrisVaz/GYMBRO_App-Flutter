@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/auth/auth.dart';
 import '../../domain/auth/auth.dart';
+import '../core/network/api_error_mapper.dart';
 import 'auth_state.dart';
 
 /// StateNotifier for managing authentication state
@@ -71,13 +72,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
           state = AuthMfaRequired(loginResult.challenge);
         }
       } else if (result is AuthFailure<LoginResult>) {
-        state = AuthError(result.message);
+        state = AuthError(result.failure);
       }
     } catch (e) {
-      // Handle network errors and other exceptions
-      state = AuthError(
-        'Network error: Unable to connect to server. Please check your connection and try again.',
-      );
+      state = AuthError(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -110,12 +108,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (result is AuthSuccess<LoginSuccessResult>) {
         state = AuthAuthenticated(result.data.user);
       } else if (result is AuthFailure<LoginSuccessResult>) {
-        state = AuthError(result.message);
+        state = AuthError(result.failure);
       }
     } catch (e) {
-      state = AuthError(
-        'Network error: Unable to connect to server. Please check your connection and try again.',
-      );
+      state = AuthError(ApiErrorMapper.toFailure(e));
     }
   }
 
@@ -145,12 +141,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (result is AuthSuccess<LoginSuccessResult>) {
         state = AuthAuthenticated(result.data.user);
       } else if (result is AuthFailure<LoginSuccessResult>) {
-        state = AuthError(result.message);
+        state = AuthError(result.failure);
       }
     } catch (e) {
-      state = AuthError(
-        'Network error: Unable to connect to server. Please check your connection and try again.',
-      );
+      state = AuthError(ApiErrorMapper.toFailure(e));
     }
   }
 

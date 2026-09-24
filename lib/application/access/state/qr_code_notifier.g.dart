@@ -25,7 +25,7 @@ final accessRepositoryProvider = AutoDisposeProvider<AccessRepository>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef AccessRepositoryRef = AutoDisposeProviderRef<AccessRepository>;
-String _$qRCodeGeneratorHash() => r'7ab08b0dd5ce592f6bd504f3040ee6fdc749206d';
+String _$qRCodeGeneratorHash() => r'c3320097e808d06d8173489881d50c5fa575ae9e';
 
 /// Notifier for managing QR code generation with countdown timer
 ///

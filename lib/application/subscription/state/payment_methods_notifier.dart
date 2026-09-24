@@ -4,6 +4,7 @@ import '../../../domain/subscription/repositories/payment_method_repository.dart
 import '../../../infrastructure/subscription/repositories/payment_method_repository_impl.dart';
 import '../../../infrastructure/providers/auth_providers.dart';
 import '../../../infrastructure/services/stripe_service.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
 
 part 'payment_methods_notifier.g.dart';
 
@@ -26,7 +27,11 @@ class PaymentMethods extends _$PaymentMethods {
   @override
   Future<List<PaymentMethod>> build() async {
     final repository = ref.read(paymentMethodRepositoryProvider);
-    return await repository.getPaymentMethods();
+    try {
+      return await repository.getPaymentMethods();
+    } catch (error) {
+      throw ApiErrorMapper.toFailure(error);
+    }
   }
 
   /// Refresh payment methods list
@@ -51,7 +56,7 @@ class PaymentMethods extends _$PaymentMethods {
       await refresh();
       return true;
     } catch (e) {
-      throw Exception('Failed to save card: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 
@@ -78,7 +83,7 @@ class PaymentMethods extends _$PaymentMethods {
 
       return success;
     } catch (e) {
-      throw Exception('Failed to add payment method: $e');
+      throw ApiErrorMapper.toFailure(e);
     }
   }
 

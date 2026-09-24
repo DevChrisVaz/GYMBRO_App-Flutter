@@ -6,7 +6,7 @@ part of 'access_history_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$accessHistoryHash() => r'4c126b2651f7ccec7ec4f74af9e4ba71d8acbd62';
+String _$accessHistoryHash() => r'4894a24c600724879aadec2ec6480253f3d36a10';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -251,7 +251,7 @@ class _AccessHistoryProviderElement
   int get limit => (origin as AccessHistoryProvider).limit;
 }
 
-String _$allAccessHistoryHash() => r'255288055d7aea209d94de583c69bca86f2f0b71';
+String _$allAccessHistoryHash() => r'4843b66c101331dfd4b45a359700bac4828977c4';
 
 abstract class _$AllAccessHistory
     extends BuildlessAutoDisposeAsyncNotifier<AccessLogsResult> {

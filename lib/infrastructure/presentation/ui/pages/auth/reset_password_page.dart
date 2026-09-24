@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../molecules/molecules.dart';
@@ -121,7 +122,9 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
         } else {
           setState(
             () => _errorMessage =
-                (outcome as AuthFailure<void>).failure.displayMessage,
+                ApiFailurePresenter.messageFor(
+                  (outcome as AuthFailure<void>).failure,
+                ),
           );
         }
       }
@@ -129,7 +132,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = e.toString();
+          _errorMessage = ApiFailurePresenter.messageFor(e);
         });
       }
     }

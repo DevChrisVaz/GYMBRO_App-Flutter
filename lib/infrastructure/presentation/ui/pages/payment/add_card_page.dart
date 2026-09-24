@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../../../../application/subscription/state/payment_methods_notifier.dart';
@@ -299,7 +300,7 @@ class _AddCardPageState extends ConsumerState<AddCardPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
+            ApiFailurePresenter.messageFor(e),
             style: AppTypography.bodyMd.copyWith(color: Colors.white),
           ),
           backgroundColor: AppColors.error500,

@@ -1,6 +1,7 @@
 import '../../../domain/gym/entities/gym.dart';
 import '../../../domain/gym/value_objects/geo_location.dart';
 import '../../../domain/gym/value_objects/gym_filters.dart';
+import '../../../infrastructure/core/network/api_failure.dart';
 
 /// Base class for gym browse states
 sealed class GymBrowseState {
@@ -56,7 +57,9 @@ class GymBrowseLoaded extends GymBrowseState {
 
 /// Error state
 class GymBrowseError extends GymBrowseState {
-  final String message;
+  final ApiFailure failure;
 
-  const GymBrowseError(this.message);
+  const GymBrowseError(this.failure);
+
+  String get message => failure.displayMessage;
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../molecules/molecules.dart';
@@ -37,7 +38,11 @@ class SubscriptionDetailsPage extends ConsumerWidget {
       body: subscriptionAsync.when(
         data: (subscription) => _buildContent(context, ref, isDark, subscription),
         loading: () => _buildLoading(context, isDark),
-        error: (error, stack) => _buildError(context, isDark, error.toString()),
+        error: (error, stack) => _buildError(
+          context,
+          isDark,
+          ApiFailurePresenter.messageFor(error),
+        ),
       ),
     );
   }
@@ -948,7 +953,7 @@ class SubscriptionDetailsPage extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Failed to cancel subscription: ${e.toString()}',
+            ApiFailurePresenter.messageFor(e),
             style: AppTypography.bodyMd.copyWith(
               color: Colors.white,
             ),

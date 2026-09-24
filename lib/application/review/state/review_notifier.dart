@@ -3,6 +3,7 @@ import '../../../domain/review/entities/review.dart';
 import '../../../domain/review/repositories/review_repository.dart';
 import '../../../infrastructure/review/repositories/review_repository_impl.dart';
 import '../../../infrastructure/providers/auth_providers.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
 
 part 'review_notifier.g.dart';
 
@@ -57,7 +58,7 @@ class GymReviews extends _$GymReviews {
       );
     } catch (e, st) {
       // Keep current state but add error
-      state = AsyncError(e, st);
+      state = AsyncError(ApiErrorMapper.toFailure(e), st);
     }
   }
 
@@ -96,8 +97,9 @@ class UserReviewForGym extends _$UserReviewForGym {
       // Refresh the gym reviews list
       ref.invalidate(gymReviewsProvider(_gymId));
     } catch (e, st) {
-      state = AsyncError(e, st);
-      rethrow;
+      final failure = ApiErrorMapper.toFailure(e);
+      state = AsyncError(failure, st);
+      throw failure;
     }
   }
 
@@ -114,8 +116,9 @@ class UserReviewForGym extends _$UserReviewForGym {
       // Refresh the gym reviews list
       ref.invalidate(gymReviewsProvider(_gymId));
     } catch (e, st) {
-      state = AsyncError(e, st);
-      rethrow;
+      final failure = ApiErrorMapper.toFailure(e);
+      state = AsyncError(failure, st);
+      throw failure;
     }
   }
 

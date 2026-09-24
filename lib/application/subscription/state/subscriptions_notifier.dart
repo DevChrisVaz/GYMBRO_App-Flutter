@@ -3,6 +3,7 @@ import '../../../domain/subscription/entities/subscription.dart';
 import '../../../domain/subscription/repositories/subscription_repository.dart';
 import '../../../infrastructure/subscription/repositories/subscription_repository_impl.dart';
 import '../../../infrastructure/providers/auth_providers.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
 
 part 'subscriptions_notifier.g.dart';
 
@@ -17,7 +18,11 @@ SubscriptionRepository subscriptionRepository(SubscriptionRepositoryRef ref) {
 @riverpod
 Future<Subscription> subscriptionById(SubscriptionByIdRef ref, String subscriptionId) async {
   final repository = ref.read(subscriptionRepositoryProvider);
-  return await repository.getSubscriptionById(subscriptionId);
+  try {
+    return await repository.getSubscriptionById(subscriptionId);
+  } catch (error) {
+    throw ApiErrorMapper.toFailure(error);
+  }
 }
 
 /// Notifier for managing user subscriptions
@@ -26,7 +31,11 @@ class UserSubscriptions extends _$UserSubscriptions {
   @override
   Future<List<Subscription>> build({bool activeOnly = false}) async {
     final repository = ref.read(subscriptionRepositoryProvider);
-    return await repository.getUserSubscriptions(activeOnly: activeOnly);
+    try {
+      return await repository.getUserSubscriptions(activeOnly: activeOnly);
+    } catch (error) {
+      throw ApiErrorMapper.toFailure(error);
+    }
   }
 
   /// Refresh subscriptions list
@@ -91,7 +100,11 @@ class SubscriptionHistory extends _$SubscriptionHistory {
     _page = page;
     _limit = limit;
     final repository = ref.read(subscriptionRepositoryProvider);
-    return await repository.getSubscriptionHistory(page: page, limit: limit);
+    try {
+      return await repository.getSubscriptionHistory(page: page, limit: limit);
+    } catch (error) {
+      throw ApiErrorMapper.toFailure(error);
+    }
   }
 
   /// Load more history (next page)

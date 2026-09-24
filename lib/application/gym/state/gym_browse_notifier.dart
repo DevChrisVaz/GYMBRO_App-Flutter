@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/gym/ports/gym_repository_port.dart';
 import '../../../domain/gym/value_objects/geo_location.dart';
 import '../../../domain/gym/value_objects/gym_filters.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
 import 'gym_browse_state.dart';
 
 class GymBrowseNotifier extends StateNotifier<GymBrowseState> {
@@ -33,7 +34,7 @@ class GymBrowseNotifier extends StateNotifier<GymBrowseState> {
         hasMore: response.hasNextPage,
       );
     } catch (e) {
-      state = GymBrowseError('Failed to load gyms: $e');
+      state = GymBrowseError(ApiErrorMapper.toFailure(e));
     }
   }
 

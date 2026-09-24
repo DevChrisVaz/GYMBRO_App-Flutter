@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../domain/access/repositories/access_repository.dart';
 import 'qr_code_notifier.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
 
 part 'access_history_notifier.g.dart';
 
@@ -24,12 +25,16 @@ class AccessHistory extends _$AccessHistory {
     _gymId = gymId;
     _subscriptionId = subscriptionId;
     final repository = ref.read(accessRepositoryProvider);
-    return await repository.getAccessLogs(
-      gymId: gymId,
-      subscriptionId: subscriptionId,
-      page: page,
-      limit: limit,
-    );
+    try {
+      return await repository.getAccessLogs(
+        gymId: gymId,
+        subscriptionId: subscriptionId,
+        page: page,
+        limit: limit,
+      );
+    } catch (error) {
+      throw ApiErrorMapper.toFailure(error);
+    }
   }
 
   /// Load more access logs (next page)
@@ -77,7 +82,11 @@ class AllAccessHistory extends _$AllAccessHistory {
     _page = page;
     _limit = limit;
     final repository = ref.read(accessRepositoryProvider);
-    return await repository.getAllAccessLogs(page: page, limit: limit);
+    try {
+      return await repository.getAllAccessLogs(page: page, limit: limit);
+    } catch (error) {
+      throw ApiErrorMapper.toFailure(error);
+    }
   }
 
   /// Load more access logs (next page)

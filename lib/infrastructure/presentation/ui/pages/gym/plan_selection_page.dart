@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
@@ -55,10 +56,12 @@ class _PlanSelectionPageState extends ConsumerState<PlanSelectionPage> {
         data: (plans) => gymDetailsAsync.when(
           data: (gym) => _buildContent(context, isDark, plans, gym, currentPlanId),
           loading: () => _buildLoading(),
-          error: (error, stack) => _buildError(error.toString(), isDark),
+          error: (error, stack) =>
+              _buildError(ApiFailurePresenter.messageFor(error), isDark),
         ),
         loading: () => _buildLoading(),
-        error: (error, stack) => _buildError(error.toString(), isDark),
+        error: (error, stack) =>
+            _buildError(ApiFailurePresenter.messageFor(error), isDark),
       ),
     );
   }

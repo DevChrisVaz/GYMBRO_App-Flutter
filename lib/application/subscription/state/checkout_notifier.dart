@@ -4,6 +4,8 @@ import '../../../domain/subscription/entities/plan.dart';
 import '../../../domain/subscription/entities/payment_method.dart';
 import '../../../domain/subscription/entities/subscription.dart';
 import '../../../domain/subscription/repositories/subscription_repository.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
+import '../../../infrastructure/core/network/api_failure.dart';
 import 'subscriptions_notifier.dart';
 
 part 'checkout_notifier.g.dart';
@@ -38,7 +40,7 @@ class CheckoutState with _$CheckoutState {
   }) = _CashPaymentSelected;
   const factory CheckoutState.processing() = _Processing;
   const factory CheckoutState.success(Subscription subscription) = _Success;
-  const factory CheckoutState.failure(String error) = _Failure;
+  const factory CheckoutState.failure(ApiFailure failure) = _Failure;
 }
 
 /// Notifier for managing checkout flow
@@ -222,7 +224,13 @@ class Checkout extends _$Checkout {
     final currentState = state;
     if (currentState is! _PaymentMethodSelected &&
         currentState is! _CashPaymentSelected) {
-      state = const CheckoutState.failure('Please select a payment method');
+      state = CheckoutState.failure(
+        ApiFailure.local(
+          kind: ApiFailureKind.malformed,
+          code: 'PAYMENT_METHOD_REQUIRED',
+          message: 'Please select a payment method.',
+        ),
+      );
       return;
     }
 
@@ -252,14 +260,20 @@ class Checkout extends _$Checkout {
           paymentMethodType: 'cash',
         );
       } else {
-        state = const CheckoutState.failure('Invalid payment state');
+        state = CheckoutState.failure(
+          ApiFailure.local(
+            kind: ApiFailureKind.malformed,
+            code: 'INVALID_PAYMENT_STATE',
+            message: 'Please select a payment method.',
+          ),
+        );
         return;
       }
 
       final subscription = await repository.subscribeToPlan(request);
       state = CheckoutState.success(subscription);
     } catch (e) {
-      state = CheckoutState.failure(e.toString());
+      state = CheckoutState.failure(ApiErrorMapper.toFailure(e));
     }
   }
 

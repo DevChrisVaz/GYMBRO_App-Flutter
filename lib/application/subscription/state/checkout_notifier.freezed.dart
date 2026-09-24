@@ -48,7 +48,7 @@ mixin _$CheckoutState {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
@@ -81,7 +81,7 @@ mixin _$CheckoutState {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
@@ -114,7 +114,7 @@ mixin _$CheckoutState {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) => throw _privateConstructorUsedError;
   @optionalTypeArgs
@@ -248,7 +248,7 @@ class _$InitialImpl implements _Initial {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
     return initial();
   }
@@ -285,7 +285,7 @@ class _$InitialImpl implements _Initial {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
     return initial?.call();
   }
@@ -322,7 +322,7 @@ class _$InitialImpl implements _Initial {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (initial != null) {
@@ -458,7 +458,7 @@ class _$LoadingImpl implements _Loading {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
     return loading();
   }
@@ -495,7 +495,7 @@ class _$LoadingImpl implements _Loading {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
     return loading?.call();
   }
@@ -532,7 +532,7 @@ class _$LoadingImpl implements _Loading {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (loading != null) {
@@ -756,7 +756,7 @@ class _$PlanSelectedImpl implements _PlanSelected {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
     return planSelected(plan, gymId, gymName, promoCode, discount);
   }
@@ -793,7 +793,7 @@ class _$PlanSelectedImpl implements _PlanSelected {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
     return planSelected?.call(plan, gymId, gymName, promoCode, discount);
   }
@@ -830,7 +830,7 @@ class _$PlanSelectedImpl implements _PlanSelected {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (planSelected != null) {
@@ -1105,7 +1105,7 @@ class _$PaymentMethodSelectedImpl implements _PaymentMethodSelected {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
     return paymentMethodSelected(
       plan,
@@ -1149,7 +1149,7 @@ class _$PaymentMethodSelectedImpl implements _PaymentMethodSelected {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
     return paymentMethodSelected?.call(
       plan,
@@ -1193,7 +1193,7 @@ class _$PaymentMethodSelectedImpl implements _PaymentMethodSelected {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (paymentMethodSelected != null) {
@@ -1447,7 +1447,7 @@ class _$CashPaymentSelectedImpl implements _CashPaymentSelected {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
     return cashPaymentSelected(plan, gymId, gymName, promoCode, discount);
   }
@@ -1484,7 +1484,7 @@ class _$CashPaymentSelectedImpl implements _CashPaymentSelected {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
     return cashPaymentSelected?.call(plan, gymId, gymName, promoCode, discount);
   }
@@ -1521,7 +1521,7 @@ class _$CashPaymentSelectedImpl implements _CashPaymentSelected {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (cashPaymentSelected != null) {
@@ -1675,7 +1675,7 @@ class _$ProcessingImpl implements _Processing {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
     return processing();
   }
@@ -1712,7 +1712,7 @@ class _$ProcessingImpl implements _Processing {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
     return processing?.call();
   }
@@ -1749,7 +1749,7 @@ class _$ProcessingImpl implements _Processing {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (processing != null) {
@@ -1925,7 +1925,7 @@ class _$SuccessImpl implements _Success {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
     return success(subscription);
   }
@@ -1962,7 +1962,7 @@ class _$SuccessImpl implements _Success {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
     return success?.call(subscription);
   }
@@ -1999,7 +1999,7 @@ class _$SuccessImpl implements _Success {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (success != null) {
@@ -2078,7 +2078,7 @@ abstract class _$$FailureImplCopyWith<$Res> {
     $Res Function(_$FailureImpl) then,
   ) = __$$FailureImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({String error});
+  $Res call({ApiFailure failure});
 }
 
 /// @nodoc
@@ -2094,13 +2094,13 @@ class __$$FailureImplCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? error = null}) {
+  $Res call({Object? failure = null}) {
     return _then(
       _$FailureImpl(
-        null == error
-            ? _value.error
-            : error // ignore: cast_nullable_to_non_nullable
-                  as String,
+        null == failure
+            ? _value.failure
+            : failure // ignore: cast_nullable_to_non_nullable
+                  as ApiFailure,
       ),
     );
   }
@@ -2109,14 +2109,14 @@ class __$$FailureImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$FailureImpl implements _Failure {
-  const _$FailureImpl(this.error);
+  const _$FailureImpl(this.failure);
 
   @override
-  final String error;
+  final ApiFailure failure;
 
   @override
   String toString() {
-    return 'CheckoutState.failure(error: $error)';
+    return 'CheckoutState.failure(failure: $failure)';
   }
 
   @override
@@ -2124,11 +2124,11 @@ class _$FailureImpl implements _Failure {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$FailureImpl &&
-            (identical(other.error, error) || other.error == error));
+            (identical(other.failure, failure) || other.failure == failure));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, error);
+  int get hashCode => Object.hash(runtimeType, failure);
 
   /// Create a copy of CheckoutState
   /// with the given fields replaced by the non-null parameter values.
@@ -2170,9 +2170,9 @@ class _$FailureImpl implements _Failure {
     cashPaymentSelected,
     required TResult Function() processing,
     required TResult Function(Subscription subscription) success,
-    required TResult Function(String error) failure,
+    required TResult Function(ApiFailure failure) failure,
   }) {
-    return failure(error);
+    return failure(this.failure);
   }
 
   @override
@@ -2207,9 +2207,9 @@ class _$FailureImpl implements _Failure {
     cashPaymentSelected,
     TResult? Function()? processing,
     TResult? Function(Subscription subscription)? success,
-    TResult? Function(String error)? failure,
+    TResult? Function(ApiFailure failure)? failure,
   }) {
-    return failure?.call(error);
+    return failure?.call(this.failure);
   }
 
   @override
@@ -2244,11 +2244,11 @@ class _$FailureImpl implements _Failure {
     cashPaymentSelected,
     TResult Function()? processing,
     TResult Function(Subscription subscription)? success,
-    TResult Function(String error)? failure,
+    TResult Function(ApiFailure failure)? failure,
     required TResult orElse(),
   }) {
     if (failure != null) {
-      return failure(error);
+      return failure(this.failure);
     }
     return orElse();
   }
@@ -2305,9 +2305,9 @@ class _$FailureImpl implements _Failure {
 }
 
 abstract class _Failure implements CheckoutState {
-  const factory _Failure(final String error) = _$FailureImpl;
+  const factory _Failure(final ApiFailure failure) = _$FailureImpl;
 
-  String get error;
+  ApiFailure get failure;
 
   /// Create a copy of CheckoutState
   /// with the given fields replaced by the non-null parameter values.

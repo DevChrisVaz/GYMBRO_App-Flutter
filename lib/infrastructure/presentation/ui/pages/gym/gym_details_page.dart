@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../config/theme/theme.dart';
@@ -49,7 +50,8 @@ class _GymDetailsPageState extends ConsumerState<GymDetailsPage> {
         return _buildContent(isDark, gym);
       },
       loading: () => _buildLoadingState(isDark),
-      error: (error, stackTrace) => _buildErrorState(isDark, error.toString()),
+      error: (error, stackTrace) =>
+          _buildErrorState(isDark, ApiFailurePresenter.messageFor(error)),
     );
   }
 

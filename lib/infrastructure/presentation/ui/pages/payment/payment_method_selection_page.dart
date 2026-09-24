@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../../../../application/subscription/state/checkout_notifier.dart';
@@ -65,7 +66,8 @@ class _PaymentMethodSelectionPageState
       body: paymentMethodsAsync.when(
         data: (methods) => _buildContent(context, isDark, methods),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => _buildError(error.toString(), isDark),
+        error: (error, stack) =>
+            _buildError(ApiFailurePresenter.messageFor(error), isDark),
       ),
     );
   }
@@ -172,7 +174,7 @@ class _PaymentMethodSelectionPageState
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Error: ${e.toString()}'),
+                          content: Text(ApiFailurePresenter.messageFor(e)),
                           backgroundColor: AppColors.error500,
                         ),
                       );
@@ -486,7 +488,7 @@ class _PaymentMethodSelectionPageState
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Error: ${e.toString()}'),
+                      content: Text(ApiFailurePresenter.messageFor(e)),
                       backgroundColor: AppColors.error500,
                     ),
                   );

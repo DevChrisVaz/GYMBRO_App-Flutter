@@ -47,7 +47,7 @@ final stripeServiceProvider = AutoDisposeProvider<StripeService>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef StripeServiceRef = AutoDisposeProviderRef<StripeService>;
-String _$paymentMethodsHash() => r'04bff32ba455dd34faf2d45c95e3e81ccde1361c';
+String _$paymentMethodsHash() => r'5ed916b41df0aecdee5333e902d64cc92715569f';
 
 /// Notifier for managing payment methods
 ///

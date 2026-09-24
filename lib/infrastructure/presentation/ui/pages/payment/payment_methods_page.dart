@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../../../../application/subscription/state/payment_methods_notifier.dart';
@@ -31,7 +32,8 @@ class _PaymentMethodsPageState extends ConsumerState<PaymentMethodsPage> {
       body: paymentMethodsAsync.when(
         data: (methods) => _buildContent(context, isDark, methods),
         loading: () => _buildLoading(),
-        error: (error, stack) => _buildError(error.toString(), isDark),
+        error: (error, stack) =>
+            _buildError(ApiFailurePresenter.messageFor(error), isDark),
       ),
     );
   }
@@ -592,7 +594,7 @@ class _PaymentMethodsPageState extends ConsumerState<PaymentMethodsPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar('Error: ${e.toString()}', isError: true);
+      _showSnackBar(ApiFailurePresenter.messageFor(e), isError: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -663,7 +665,7 @@ class _PaymentMethodsPageState extends ConsumerState<PaymentMethodsPage> {
       _showSnackBar('Payment method removed', isError: false);
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar('Failed to remove payment method: ${e.toString()}', isError: true);
+      _showSnackBar(ApiFailurePresenter.messageFor(e), isError: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -685,7 +687,7 @@ class _PaymentMethodsPageState extends ConsumerState<PaymentMethodsPage> {
       _showSnackBar('Default payment method updated', isError: false);
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar('Failed to set default: ${e.toString()}', isError: true);
+      _showSnackBar(ApiFailurePresenter.messageFor(e), isError: true);
     } finally {
       if (mounted) {
         setState(() {

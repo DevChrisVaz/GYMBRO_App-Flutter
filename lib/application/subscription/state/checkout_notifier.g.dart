@@ -6,7 +6,7 @@ part of 'checkout_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$checkoutHash() => r'945b9bc389adce4bf0688550c61361ab7255c780';
+String _$checkoutHash() => r'a3a49ac9bc13b4a2540fab3063e75e4c51df1537';
 
 /// Notifier for managing checkout flow
 ///

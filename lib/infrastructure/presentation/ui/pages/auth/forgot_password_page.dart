@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../molecules/molecules.dart';
@@ -46,7 +47,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
         if (outcome is AuthFailure<void>) {
           setState(() {
             _isLoading = false;
-            _errorMessage = outcome.failure.displayMessage;
+            _errorMessage = ApiFailurePresenter.messageFor(outcome.failure);
           });
           return;
         }
@@ -67,7 +68,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = e.toString();
+          _errorMessage = ApiFailurePresenter.messageFor(e);
         });
       }
     }

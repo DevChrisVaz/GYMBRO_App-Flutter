@@ -25,7 +25,7 @@ final planRepositoryProvider = AutoDisposeProvider<PlanRepository>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef PlanRepositoryRef = AutoDisposeProviderRef<PlanRepository>;
-String _$gymPlansHash() => r'85950d655b09a19fd88b24a9335b5453f282c56f';
+String _$gymPlansHash() => r'f6454a0dd4958c8a3337d0ff1348aaac941879d3';
 
 /// Copied from Dart SDK
 class _SystemHash {

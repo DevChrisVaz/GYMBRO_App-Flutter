@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
@@ -56,7 +57,9 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
       } else {
         setState(() {
           _errorMessage =
-              (outcome as AuthFailure<MfaSetup>).failure.displayMessage;
+              ApiFailurePresenter.messageFor(
+                (outcome as AuthFailure<MfaSetup>).failure,
+              );
           _currentStep = MfaSetupStep.setupError;
         });
       }
@@ -137,7 +140,9 @@ class _MfaSetupPageState extends ConsumerState<MfaSetupPage> {
         setState(() {
           _hasError = true;
           _errorMessage =
-              (outcome as AuthFailure<MfaBackupCodes>).failure.displayMessage;
+              ApiFailurePresenter.messageFor(
+                (outcome as AuthFailure<MfaBackupCodes>).failure,
+              );
           _isResending = false;
         });
       }

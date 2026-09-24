@@ -25,7 +25,7 @@ final gymRepositoryProvider = AutoDisposeProvider<GymRepositoryPort>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef GymRepositoryRef = AutoDisposeProviderRef<GymRepositoryPort>;
-String _$gymDetailsHash() => r'ed6776c0e7e361044ced79855b6f3313055dab45';
+String _$gymDetailsHash() => r'4e7dee2e7d66c6b7737d47c9bcd487401afac18c';
 
 /// Copied from Dart SDK
 class _SystemHash {

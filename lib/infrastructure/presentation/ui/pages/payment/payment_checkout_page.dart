@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../../models/navigation_models.dart';
 import '../../atoms/atoms.dart';
@@ -65,7 +66,8 @@ class _PaymentCheckoutPageState extends ConsumerState<PaymentCheckoutPage> {
                 promoCode,
               ),
               loading: () => _buildLoading(),
-              error: (error, stack) => _buildError(error.toString(), isDark),
+              error: (error, stack) =>
+                  _buildError(ApiFailurePresenter.messageFor(error), isDark),
             ),
         paymentMethodSelected:
             (plan, gymId, gymName, paymentMethod, promoCode, discount) =>
@@ -88,7 +90,7 @@ class _PaymentCheckoutPageState extends ConsumerState<PaymentCheckoutPage> {
                   },
                   loading: () => _buildLoading(),
                   error: (error, stack) =>
-                      _buildError(error.toString(), isDark),
+                      _buildError(ApiFailurePresenter.messageFor(error), isDark),
                 ),
         cashPaymentSelected: (plan, gymId, gymName, promoCode, discount) =>
             paymentMethodsAsync.when(
@@ -110,7 +112,8 @@ class _PaymentCheckoutPageState extends ConsumerState<PaymentCheckoutPage> {
                 );
               },
               loading: () => _buildLoading(),
-              error: (error, stack) => _buildError(error.toString(), isDark),
+              error: (error, stack) =>
+                  _buildError(ApiFailurePresenter.messageFor(error), isDark),
             ),
         processing: () => _buildProcessing(isDark),
         success: (subscription) {
@@ -134,7 +137,8 @@ class _PaymentCheckoutPageState extends ConsumerState<PaymentCheckoutPage> {
           });
           return _buildProcessing(isDark);
         },
-        failure: (error) => _buildError(error, isDark),
+        failure: (failure) =>
+            _buildError(ApiFailurePresenter.messageFor(failure), isDark),
       ),
     );
   }

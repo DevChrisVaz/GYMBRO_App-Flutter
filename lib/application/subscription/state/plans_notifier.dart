@@ -3,6 +3,7 @@ import '../../../domain/subscription/entities/plan.dart';
 import '../../../domain/subscription/repositories/plan_repository.dart';
 import '../../../infrastructure/subscription/repositories/plan_repository_impl.dart';
 import '../../../infrastructure/core/network/api_client.dart';
+import '../../../infrastructure/core/network/api_error_mapper.dart';
 
 part 'plans_notifier.g.dart';
 
@@ -22,7 +23,11 @@ class GymPlans extends _$GymPlans {
   Future<List<Plan>> build(String gymId) async {
     _gymId = gymId;
     final repository = ref.read(planRepositoryProvider);
-    return await repository.getPlansForGym(gymId);
+    try {
+      return await repository.getPlansForGym(gymId);
+    } catch (error) {
+      throw ApiErrorMapper.toFailure(error);
+    }
   }
 
   /// Refresh the plans list

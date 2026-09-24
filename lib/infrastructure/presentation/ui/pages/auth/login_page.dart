@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../molecules/molecules.dart';
@@ -74,7 +75,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           initialMethod: MfaMethod.otp,
         ));
       } else if (next is AuthError) {
-        setState(() => _errorMessage = next.message);
+        setState(() => _errorMessage = ApiFailurePresenter.messageFor(next.failure));
       }
     });
 

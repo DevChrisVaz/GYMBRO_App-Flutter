@@ -28,7 +28,7 @@ final subscriptionRepositoryProvider =
 // ignore: unused_element
 typedef SubscriptionRepositoryRef =
     AutoDisposeProviderRef<SubscriptionRepository>;
-String _$subscriptionByIdHash() => r'1a5962372f6e0acfcb5242c8424277187702718c';
+String _$subscriptionByIdHash() => r'1b5d49506aa935333515d4881d9f1927f1b0cd8e';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -183,7 +183,7 @@ class _SubscriptionByIdProviderElement
       (origin as SubscriptionByIdProvider).subscriptionId;
 }
 
-String _$userSubscriptionsHash() => r'f9d13a3dcb5baa543975bcb1a093d03a0df7e47b';
+String _$userSubscriptionsHash() => r'60ba0d348ec8c8e608500273c302b3a7472258d0';
 
 abstract class _$UserSubscriptions
     extends BuildlessAutoDisposeAsyncNotifier<List<Subscription>> {
@@ -339,7 +339,7 @@ class _UserSubscriptionsProviderElement
 }
 
 String _$subscriptionHistoryHash() =>
-    r'e2e463e1e691a46477c48e22ff8ba2a934b7655d';
+    r'4968a2642dd751a2d93a7e48a536e404bac9e451';
 
 abstract class _$SubscriptionHistory
     extends BuildlessAutoDisposeAsyncNotifier<SubscriptionHistoryResult> {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymbro/infrastructure/presentation/error/api_failure_presenter.dart';
 import '../../../config/theme/theme.dart';
 import '../../atoms/atoms.dart';
 import '../../molecules/molecules.dart';
@@ -27,6 +28,7 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
   PasswordStrength _passwordStrength = PasswordStrength.weak;
   List<PasswordRequirement> _requirements = [];
   String? _errorMessage;
+  List<String> _validationMessages = const [];
 
   @override
   void initState() {
@@ -114,7 +116,10 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       return;
     }
 
-    setState(() => _errorMessage = null);
+    setState(() {
+      _errorMessage = null;
+      _validationMessages = const [];
+    });
 
     await ref.read(authNotifierProvider.notifier).register(
           fullName: _fullNameController.text.trim(),
@@ -170,7 +175,11 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       if (next is AuthAuthenticated) {
         context.go('/home');
       } else if (next is AuthError) {
-        setState(() => _errorMessage = next.message);
+        setState(() {
+          _errorMessage = ApiFailurePresenter.messageFor(next.failure);
+          _validationMessages =
+              ApiFailurePresenter.validationMessagesFor(next.failure);
+        });
       }
     });
 
@@ -320,6 +329,11 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
               AlertBanner.error(
                 title: _errorMessage!,
               ),
+              for (final message in _validationMessages)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.spacing2),
+                  child: Text(message, style: AppTypography.bodySm),
+                ),
               const SizedBox(height: AppSpacing.spacing4),
             ],
             // Create account button

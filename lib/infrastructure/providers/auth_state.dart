@@ -1,4 +1,5 @@
 import '../../domain/auth/auth.dart';
+import '../core/network/api_failure.dart';
 
 /// Sealed class representing authentication states
 sealed class AuthState {
@@ -38,7 +39,9 @@ class AuthMfaRequired extends AuthState {
 
 /// Error state
 class AuthError extends AuthState {
-  final String message;
+  final ApiFailure failure;
 
-  const AuthError(this.message);
+  const AuthError(this.failure);
+
+  String get message => failure.displayMessage;
 }
